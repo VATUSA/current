@@ -24,7 +24,7 @@ class ExamHelper
                 if ($intervalDays && $attempt['timefinish'] < time() - $intervalDays * 86400) {
                     continue;
                 }
-                if ($intervalMonths && Carbon::now()->diffInMonths(Carbon::createFromTimestampUTC($attempt['timefinish'])) > $intervalMonths) {
+                if ($intervalMonths && Carbon::createFromTimestampUTC($attempt['timefinish'])->diffInMonths(Carbon::now()) > $intervalMonths) {
                     continue;
                 }
 

@@ -453,8 +453,8 @@ class User extends Model implements AuthenticatableContract, CanResetPasswordCon
 
         $passedBasic = ExamHelper::academyPassedExam($this->cid, "basic", 0, 6);
 
-        return $passedBasic && $this->rating == Helper::ratingIntFromShort("OBS") && !Transfers::where('cid', $this->cid)->where('to',
-                'NOT LIKE', 'ZAE')->where('to', 'NOT LIKE', 'ZZN')->exists() && $this->rating < Helper::ratingIntFromShort("S1");
+        return $passedBasic && $this->rating == Helper::ratingIntFromShort("OBS") && !Transfers::where('cid', $this->cid)
+                ->whereNotIn('to', ['ZAE', 'ZZI', 'ZZN'])->exists() && $this->rating < Helper::ratingIntFromShort("S1");
     }
 
     public function promotionEligible()
