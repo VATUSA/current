@@ -9,17 +9,24 @@
                     <tr>
                         <td>CID</td>
                         <td>Name</td>
-                        <td>Position</td>
-                        <td>Valid through</td>
+                        @for($i = 1; $i <= $columns; $i++)
+                            <td>Position {{ $i }}</td>
+                        @endfor
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach(\App\Models\SoloCert::where('expires','>=',\DB::raw('NOW()'))->get() as $cert)
+                    @foreach($controllers as $controller)
                         <tr>
-                            <td>{{$cert->cid}}</td>
-                            <td>{{$cert->user()->first()->fullname()}}</td>
-                            <td>{{$cert->position}}</td>
-                            <td>{{$cert->expires}}</td>
+                            <td>{{ $controller->cid }}</td>
+                            <td>{{ $controller->user ? $controller->user->fullname() : 'Unknown' }}</td>
+                            @for($i = 0; $i < $columns; $i++)
+                                <td>
+                                    @if($cert = $controller->certs->get($i))
+                                        <strong>{{ $cert->position }}</strong><br>
+                                        <small>Valid through {{ $cert->expires }}</small>
+                                    @endif
+                                </td>
+                            @endfor
                         </tr>
                     @endforeach
                     </tbody>

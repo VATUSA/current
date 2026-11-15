@@ -5,6 +5,7 @@ use App\Classes\RoleHelper;
 use App\Classes\Helper;
 use App\Models\KnowledgebaseQuestions;
 use App\Models\Policy;
+use App\Models\SoloCert;
 use App\Models\User;
 
 class InfoController
@@ -14,6 +15,14 @@ class InfoController
     }
     public function getDICE() {
         return view('info.dice');
+    }
+    public function getSolo() {
+        $controllers = SoloCert::activeByController();
+
+        return view('info.solo', [
+            'controllers' => $controllers,
+            'columns'     => SoloCert::positionColumns($controllers),
+        ]);
     }
 
     public function getJoin() {

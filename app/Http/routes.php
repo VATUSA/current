@@ -128,9 +128,7 @@ Route::group([
             Route::get('members', 'InfoController@getMembers');
             Route::get('policies', 'PolicyController@index');
             Route::get('policies/{slug}', 'PolicyController@show');
-            Route::get('solo', function () {
-                return view('info.solo');
-            });
+            Route::get('solo', 'InfoController@getSolo');
             Route::post('ajax/members', 'InfoController@ajaxFacilityInfo');
             Route::get('privacy', function () {
                 return redirect()->away('/info/privacy');

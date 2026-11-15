@@ -519,7 +519,12 @@ class MgtController extends Controller
             abort(403);
         }
 
-        return view('mgt.solo');
+        $controllers = SoloCert::activeByController();
+
+        return view('mgt.solo', [
+            'controllers' => $controllers,
+            'columns'     => SoloCert::positionColumns($controllers),
+        ]);
     }
 
     function postSolo(Request $request)
