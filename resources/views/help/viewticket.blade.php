@@ -26,6 +26,12 @@
                         <div class="panel-heading"><h3 class="panel-title">Helpdesk Ticket (#{{$ticket->id}})</h3></div>
                         <div class="panel-body">
                             <div class="form-group">
+                                <label class="col-sm-2 control-label">Subject:</label>
+                                <div class="col-sm-10">
+                                    <p class="form-control-static"><strong>{{$ticket->subject}}</strong></p>
+                                </div>
+                            </div>
+                            <div class="form-group">
                                 <label class="col-sm-2 control-label">Submitter:</label>
                                 <div class="col-sm-5">
                                     <p class="form-control-static">{{$ticket->submitter->fullname()}} ({{$ticket->cid}}
@@ -64,7 +70,7 @@
                                     @else
                                         @if ($ticket->assigned_to)
                                             <p class="form-control-static">{{$ticket->assignedto->fullname()}}
-                                                ($ticket->assigned_to)</p>
+                                                ({{$ticket->assigned_to}})</p>
                                         @else
                                             <p class="form-control-static">Unassigned</p>
                                         @endif
