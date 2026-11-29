@@ -302,7 +302,9 @@ class MyController
 
     public function assignRoles() {
         $user = Auth::user();
-        DiscordHelper::assignRoles($user->cid);
+        if (DiscordHelper::assignRoles($user->cid) === false) {
+            return response("0", 502);
+        }
         return "1";
     }
 }
