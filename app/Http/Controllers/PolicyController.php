@@ -115,7 +115,7 @@ class PolicyController extends Controller {
             abort(403, "You are not allowed to access that file.");
         }
         if ($policy && Storage::disk('public')->exists("docs/$policy->slug.$policy->extension")) {
-            return response()->file(Storage::disk('public')->path("docs/$policy->slug.$policy->extension"));
+            return redirect()->away(Storage::disk('public')->url("docs/$policy->slug.$policy->extension"));
         }
 
         abort(404);

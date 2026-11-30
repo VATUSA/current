@@ -55,6 +55,8 @@ return [
             'endpoint' => env('DO_SPACES_ENDPOINT', 'https://nyc3.digitaloceanspaces.com'),
 			'region' => env('DO_SPACES_REGION', 'nyc3'),
 			'bucket' => env('DO_SPACES_BUCKET', 'vatusa-storage'),
+			// Public (CDN) base URL for objects in the bucket, used by Storage::url().
+			'url' => env('DO_SPACES_PUBLIC_BASE_URL', 'https://cdn.vatusa.net'),
             'visibility' => 'public',
 		],
 

@@ -7,9 +7,9 @@
             <div class="col-md-12 link-underline" style="margin-bottom: 16px; padding: 24px 28px; font-size: 1.15em; border: 3px solid #B22234; border-radius: 6px; background: linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%); box-shadow: 0 2px 8px rgba(0,0,0,0.10);">
                 <div style="margin-bottom: 16px; padding: 14px 18px; background: #B22234; color: #fff; border-radius: 4px; font-size: 1.12em; font-weight: 600;">
                     <i class="fa fa-info-circle"></i>
-                    You are viewing the <strong>legacy VATUSA site</strong>. The site is being migrated to a new platform &mdash; visit
+                    You are viewing the <strong>older VATUSA site</strong>. Visit
                     <a href="https://www.vatusa.net/" style="color: #fff; text-decoration: underline; font-weight: 700;">www.vatusa.net</a>
-                    for the latest content.
+                    for the latest events and news. Click "Login" above to manage your controller profile.
                 </div>
                 <p style="margin-bottom: 0;">
                     VATUSA is a division of the <a href="http://www.vatsim.net/">VATSIM</a> Americas region comprising
