@@ -13,21 +13,30 @@
                     <tr>
                         <td>CID</td>
                         <td>Name</td>
-                        <td>Position</td>
-                        <td>Valid through</td>
+                        @for($i = 1; $i <= $columns; $i++)
+                            <td>Position {{ $i }}</td>
+                        @endfor
                         <td>Action</td>
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach(\App\Models\SoloCert::where('expires','>=',\DB::raw('NOW()'))->get() as $cert)
+                    @foreach($controllers as $controller)
                         <tr>
-                            <td>{{$cert->cid}}</td>
-                            <td>{{$cert->user()->first()->fullname()}}</td>
-                            <td>{{$cert->position}}</td>
-                            <td>{{$cert->expires}}</td>
+                            <td>{{ $controller->cid }}</td>
+                            <td>{{ $controller->user ? $controller->user->fullname() : 'Unknown' }}</td>
+                            @for($i = 0; $i < $columns; $i++)
+                                <td>
+                                    @if($cert = $controller->certs->get($i))
+                                        <strong>{{ $cert->position }}</strong><br>
+                                        <small>Valid through {{ $cert->expires }}</small>
+                                    @endif
+                                </td>
+                            @endfor
                             <td>
-                                @if($cert->user->facility == Auth::user()->facility || \App\Helpers\AuthHelper::authACL()->isVATUSAStaff())
-                                    <button type="button" class="btn btn-danger delete-solo" data-id="{{ $cert->id }}">
+                                @if(($controller->user && $controller->user->facility == Auth::user()->facility) || \App\Helpers\AuthHelper::authACL()->isVATUSAStaff())
+                                    <button type="button" class="btn btn-danger delete-solo"
+                                            title="Delete all of this controller's solo endorsements"
+                                            data-ids="{{ $controller->certs->pluck('id')->toJson() }}">
                                         <i class="fa fa-times"></i></button>
                                 @else
                                     &nbsp;
@@ -43,7 +52,7 @@
                                                    style="width:200px;"></td>
                             <td><input type="text" name="position" placeholder="Position" class="form-control"
                                        style="width:150px"></td>
-                            <td><input type="date" name="expDate" placeholder="Expiration (YYYY-MM-DD)"
+                            <td colspan="{{ $columns - 1 }}"><input type="date" name="expDate" placeholder="Expiration (YYYY-MM-DD)"
                                        class="form-control" style="padding:0; width:150px;"></td>
                             <td>
                                 <button class="btn btn-success" id="add-solo"><i class="fa fa-check"></i>
@@ -61,17 +70,20 @@
       $(function () {
         $('.delete-solo').click(function () {
           let btn = $(this),
-              id  = btn.data('id')
+              ids = btn.data('ids') || []
           btn.prop('disabled', true)
-          $.ajax({
-            method: 'DELETE',
-            url   : $.apiUrl() + '/v2/solo/',
-            data  : {id: id}
-          }).done(function () {
-            swal('Success!', 'Solo endorsement deleted.', 'success').then(() => { location.reload(true) })
-          }).error(function () {
-            swal('Error!', 'Unable to delete solo endorsement. Try again later.', 'error')
-            btn.prop('disabled', false)
+          let requests = ids.map(function (id) {
+            return $.ajax({
+              method: 'DELETE',
+              url   : $.apiUrl() + '/v2/solo/',
+              data  : {id: id}
+            })
+          })
+          $.when.apply($, requests).done(function () {
+            swal('Success!', 'Solo endorsements deleted.', 'success').then(() => { location.reload(true) })
+          }).fail(function () {
+            swal('Error!', 'Unable to delete one or more solo endorsements. Try again later.', 'error')
+              .then(() => { location.reload(true) })
           })
         })
         $('#add-solo').click(function (e) {
