@@ -305,6 +305,24 @@ class User extends Model implements AuthenticatableContract, CanResetPasswordCon
         //TODO: Purge from All Tables
     }
 
+    /**
+     * Most recent visiting-roster add (Y-m-d): the later of the live visits table and
+     * the eligibility cache, or null when there has never been one.
+     */
+    public function lastVisitDate($controllerEligibilityCache = null)
+    {
+        $dates = [];
+        $live = Visit::where('cid', $this->cid)->max('created_at');
+        if ($live !== null) {
+            $dates[] = Carbon::parse($live)->toDateString();
+        }
+        if ($controllerEligibilityCache !== null && $controllerEligibilityCache->last_visit_date !== null) {
+            $dates[] = Carbon::parse($controllerEligibilityCache->last_visit_date)->toDateString();
+        }
+
+        return empty($dates) ? null : max($dates);
+    }
+
     public function transferEligible(
         &$checks = null
     )
@@ -349,9 +367,6 @@ class User extends Model implements AuthenticatableContract, CanResetPasswordCon
             $checks['90days'] = $daysSinceLastTransfer === null || $daysSinceLastTransfer >= 90 ? 1 : 0;
             $checks['days'] = $daysSinceLastTransfer;
 
-            $daysSinceLastVisit = Helper::daysSince($controllerEligibilityCache->last_visit_date);
-            $checks['60days'] = $daysSinceLastVisit === null || $daysSinceLastVisit >= 60 ? 1 : 0;
-            $checks['visitingDays'] = $daysSinceLastVisit;
 
             $daysSinceLastPromotion = Helper::daysSince($controllerEligibilityCache->last_promotion_date);
             $checks['promo'] = $daysSinceLastPromotion === null || $daysSinceLastPromotion >= 90 ? 1 : 0;
@@ -367,6 +382,15 @@ class User extends Model implements AuthenticatableContract, CanResetPasswordCon
                 && $daysSinceCompetency !== null
                 && $daysSinceCompetency < 180) ? 1 : 0;
         }
+
+        // The 60-day visiting rule reads the visits table directly: the hourly cache
+        // missed visits added since its last run, letting a controller be added to two
+        // visiting rosters in the same hour. The cached date is still honoured because it
+        // remembers visits that were later removed.
+        $lastVisitDate = $this->lastVisitDate($controllerEligibilityCache);
+        $daysSinceLastVisit = Helper::daysSince($lastVisitDate);
+        $checks['60days'] = $daysSinceLastVisit === null || $daysSinceLastVisit >= 60 ? 1 : 0;
+        $checks['visitingDays'] = $daysSinceLastVisit;
 
         if($this->facility == "ZZI"){
             $checks['homecontroller'] = 0;
