@@ -5,6 +5,39 @@
 @endpush
 @include('mgt.controller.training.view')
 
+@if($user->flag_homecontroller && !$user->promotionEligible())
+    <div class="alert alert-info" id="competency-recheck-alert">
+        <i class="fa fa-info-circle"></i> This controller is not currently promotion eligible: no passed Academy
+        rating exam for the next rating has been recorded. If they recently passed it,
+        <button type="button" class="btn btn-xs btn-primary" id="competency-recheck-btn">
+            <i class="fa fa-sync"></i> Recheck Academy exams
+        </button>
+    </div>
+    @push('scripts')
+        <script>
+          $('#competency-recheck-btn').click(function () {
+            const btn = $(this)
+            btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Checking Moodle...')
+            $.ajax({
+              url   : $.apiUrl() + '/v2/academy/competency/{{ $user->cid }}/recheck',
+              method: 'POST'
+            }).success(resp => {
+              if (resp.data.promotion_eligible) {
+                swal('Success!', 'A passed rating exam was found. The controller is now promotion eligible.', 'success')
+                  .then(() => location.reload())
+              } else {
+                swal('Not eligible', 'No unexpired passed exam for the next rating was found in the Academy.', 'warning')
+                btn.prop('disabled', false).html('<i class="fa fa-sync"></i> Recheck Academy exams')
+              }
+            }).error(err => {
+              swal('Error!', 'Unable to recheck Academy exams. ' + (err.responseJSON?.data?.msg ?? err.status), 'error')
+              btn.prop('disabled', false).html('<i class="fa fa-sync"></i> Recheck Academy exams')
+            })
+          })
+        </script>
+    @endpush
+@endif
+
 <div class="panel panel-default">
     <div class="panel-heading"><h3 class="panel-title">Training Records</h3></div>
     <div class="panel-body">
