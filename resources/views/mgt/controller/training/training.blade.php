@@ -26,7 +26,11 @@
                 swal('Success!', 'A passed rating exam was found. The controller is now promotion eligible.', 'success')
                   .then(() => location.reload())
               } else {
-                swal('Not eligible', 'No unexpired passed exam for the next rating was found in the Academy.', 'warning')
+                const ep = resp.data.expired_pass
+                swal('Not eligible', ep
+                  ? 'Found a pass of the ' + ep.course + ' on ' + ep.passed + ', but it expired on ' + ep.expired
+                    + ' (exam passes are valid for 180 days). The controller needs to retake the exam.'
+                  : 'No unexpired passed exam for the next rating was found in the Academy.', 'warning')
                 btn.prop('disabled', false).html('<i class="fa fa-sync"></i> Recheck Academy exams')
               }
             }).error(err => {
