@@ -428,28 +428,49 @@
                 })
         }
 
-        $('#addButton').click(function () {
-            // Setting Values
-            var cid = $('#cidsearch').val()
-
+        function addVisitor(cid, checklistOverride) {
             $.ajax({
                 url: $.apiUrl() + '/v2/facility/{{$fac}}/roster/manageVisitor/' + cid,
                 type: 'POST',
-            }).success(function (res) {
+                data: checklistOverride ? {checklist_override: 1} : {},
+            }).success(function () {
                 window.location.hash = '#vroster';
                 location.reload()
             }).error(function (xhr) {
-                let msg = 'A server error occurred. Please try again later.'
                 let data = xhr.responseJSON && xhr.responseJSON.data
-                if (data && data.reasons && data.reasons.length) {
-                    msg = 'This controller is not eligible to visit:\n\n• ' + data.reasons.join('\n• ')
-                } else if (data && data.msg) {
+                if (!checklistOverride && data && data.reasons && data.reasons.length) {
+                    let text = 'This controller does not meet the visiting checklist:\n\n• '
+                        + data.reasons.join('\n• ')
+                    if (!data.can_override) {
+                        swal('Controller not cleared for visiting', text, 'error')
+                        return
+                    }
+                    swal({
+                        title: 'Controller not cleared for visiting',
+                        text: text + '\n\nYou can add them anyway. The override and the failed checks will be logged.',
+                        icon: 'warning',
+                        buttons: {
+                            cancel: {text: 'Cancel', visible: true, value: false},
+                            confirm: {text: 'Add anyway', value: true},
+                        },
+                        dangerMode: true,
+                    }).then(r => {
+                        if (r) addVisitor(cid, true)
+                    })
+                    return
+                }
+                let msg = 'A server error occurred. Please try again later.'
+                if (data && data.msg) {
                     msg = data.msg
                 } else if (xhr.status === 403) {
                     msg = 'You do not have permission to add visitors to this facility.'
                 }
                 swal('Unable to add visitor', msg, 'error')
             })
+        }
+
+        $('#addButton').click(function () {
+            addVisitor($('#cidsearch').val(), false)
         })
 
         $('#cidsearch').devbridgeAutocomplete({
