@@ -8,7 +8,6 @@
 	"require": {
 		"laravel/framework": "^12.0",
 		"guzzlehttp/guzzle": "^7.0.1",
-		"predis/predis": "^1.1",
         "ext-simplexml": "*",
 		"laravel/socialite": "5.*",
 		"socialiteproviders/discord": "4.1.*",
