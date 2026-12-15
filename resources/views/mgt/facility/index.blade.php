@@ -438,8 +438,17 @@
             }).success(function (res) {
                 window.location.hash = '#vroster';
                 location.reload()
-            }).error(function () {
-                alert('Error occurred')
+            }).error(function (xhr) {
+                let msg = 'A server error occurred. Please try again later.'
+                let data = xhr.responseJSON && xhr.responseJSON.data
+                if (data && data.reasons && data.reasons.length) {
+                    msg = 'This controller is not eligible to visit:\n\n• ' + data.reasons.join('\n• ')
+                } else if (data && data.msg) {
+                    msg = data.msg
+                } else if (xhr.status === 403) {
+                    msg = 'You do not have permission to add visitors to this facility.'
+                }
+                swal('Unable to add visitor', msg, 'error')
             })
         })
 
